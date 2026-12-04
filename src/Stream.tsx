@@ -193,6 +193,20 @@ export const StreamEmbed: FC<StreamProps> = ({
     }
   }, []);
 
+  const hadPoster = useRef(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    if (poster !== undefined) {
+      ref.current.poster = poster;
+    } else if (hadPoster.current) {
+      // Removing the override restores the embed's poster, or its default thumbnail.
+      ref.current.poster = validSrcUrl(src)
+        ? new URL(src).searchParams.get("poster") || ""
+        : "";
+    }
+    hadPoster.current = poster !== undefined;
+  }, [poster, src, ref]);
+
   // bind events
   useEvent("abort", ref, onAbort);
   useEvent("canplay", ref, onCanPlay);
